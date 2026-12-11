@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ultimate Trainer – Design-Vorschau</title>
+<style>
+  :root { --H: 1px; }
+  html, body { margin: 0; background: #05060a; color: #ddd; font-family: "Segoe UI", system-ui, sans-serif; }
+  .bar { padding: 10px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .bar button { background: #1a1d27; color: #e6e8ee; border: 1px solid #333849; padding: 6px 12px; cursor: pointer; font: inherit; }
+  .bar button.on { border-color: rgb(255,94,122); color: #fff; }
+  .bar .sp { flex: 1; }
+  .bar small { color: #8a90a0; }
+  /* 16:9-Bühne; alle Maße in Einheiten von H (Bühnenhöhe) wie in design.md */
+  .stage { position: relative; width: min(100vw, calc((100vh - 52px) * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 70% 110%, rgba(255,120,80,.55), transparent 55%),
+      radial-gradient(ellipse at 20% 120%, rgba(200,60,140,.45), transparent 50%),
+      linear-gradient(180deg, #1b2a4a 0%, #4a3a6a 45%, #c8647a 78%, #f0a060 100%); }
+  .stage::after { /* Skyline-Andeutung */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%;
+    background: linear-gradient(180deg, transparent, rgba(10,12,24,.9)),
+      repeating-linear-gradient(90deg, rgba(12,14,30,.95) 0 3%, rgba(20,22,40,.95) 3% 4.5%, rgba(8,10,22,.95) 4.5% 7%);
+    clip-path: polygon(0 40%,4% 40%,4% 10%,8% 10%,8% 30%,12% 30%,12% 0,15% 0,15% 35%,22% 35%,22% 20%,26% 20%,26% 45%,34% 45%,34% 5%,37% 5%,37% 30%,45% 30%,45% 50%,55% 50%,55% 15%,59% 15%,59% 38%,66% 38%,66% 8%,70% 8%,70% 42%,80% 42%,80% 22%,85% 22%,85% 48%,92% 48%,92% 12%,96% 12%,96% 40%,100% 40%,100% 100%,0 100%); }
+  .fps { position: absolute; left: calc(var(--H)*12); top: calc(var(--H)*10); font: 600 calc(var(--H)*15) Consolas, monospace; color: #9f9; z-index: 2; }
+  .minimap { position: absolute; left: calc(var(--H)*28); bottom: calc(var(--H)*40); width: calc(var(--H)*230); height: calc(var(--H)*150);
+    border-radius: 6px; background: rgba(20,30,40,.7); border: 2px solid rgba(255,255,255,.25); z-index: 2;
+    font-size: calc(var(--H)*13); color: #ccd; display: flex; align-items: center; justify-content: center; }
+
+  .panel { position: absolute; z-index: 3; left: calc(var(--H)*0.028*1777.78); top: calc(var(--H)*105); width: calc(var(--H)*430); }
+  .panel.rechts { left: auto; right: calc(var(--H)*0.028*1777.78); }
+  .head { background: rgba(18,20,28,.949); height: calc(var(--H)*58); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--H)*16); }
+  .title { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: calc(var(--H)*29); letter-spacing: .06em; color: #fff; }
+  .ver { font-size: calc(var(--H)*15); color: rgb(150,156,170); }
+  .accent { height: calc(var(--H)*3); background: rgb(255,94,122); }
+  .tabs { background: rgba(22,25,34,.925); height: calc(var(--H)*32); display: flex; align-items: stretch; padding: 0 calc(var(--H)*8); gap: calc(var(--H)*4); overflow: hidden; }
+  .tab { font-size: calc(var(--H)*15); color: rgb(150,156,170); display: flex; align-items: center; padding: 0 calc(var(--H)*8); white-space: nowrap; border-bottom: calc(var(--H)*3) solid transparent; }
+  .tab.on { color: #fff; font-weight: 700; border-bottom-color: rgb(255,94,122); }
+  .tab .g { margin-right: calc(var(--H)*6); }
+  .list { background: rgba(12,14,20,.886); }
+  .row { position: relative; height: calc(var(--H)*36); display: flex; align-items: center; padding: 0 calc(var(--H)*16); font-size: calc(var(--H)*18.6); color: rgb(236,238,244); }
+  .row.focus { background: rgba(255,94,122,.172); font-weight: 700; color: #fff; }
+  .row.focus::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--H)*5); background: rgb(255,94,122); }
+  .row.locked { color: rgb(98,102,116); }
+  .row .lab { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .val { color: rgb(150,156,170); font-size: calc(var(--H)*17.4); font-weight: 400; }
+  .row.focus .val { color: #fff; }
+  .dot { width: calc(var(--H)*8); height: calc(var(--H)*8); background: rgb(64,214,160); display: inline-block; margin-right: calc(var(--H)*8); }
+  .badge { font-size: calc(var(--H)*13.2); font-weight: 700; padding: calc(var(--H)*2) calc(var(--H)*6); margin-right: calc(var(--H)*10); letter-spacing: .04em; }
+  .badge.exp { background: rgb(255,184,77); color: rgb(24,20,10); }
+  .badge.lock { background: rgb(120,124,138); color: rgb(18,20,26); }
+  .sw { width: calc(var(--H)*40); height: calc(var(--H)*20); font-size: calc(var(--H)*12); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .sw.an { background: rgb(64,214,160); color: rgb(10,30,22); }
+  .sw.aus { border: calc(var(--H)*1.5) solid rgb(74,78,92); color: rgb(150,156,170); box-sizing: border-box; }
+  .desc { background: rgba(12,14,20,.886); border-top: 1px solid rgba(255,255,255,.06); padding: calc(var(--H)*6) calc(var(--H)*16); min-height: calc(var(--H)*36);
+    font-size: calc(var(--H)*15); color: rgb(150,156,170); line-height: 1.3; }
+  .help { background: rgba(18,20,28,.949); height: calc(var(--H)*36); display: flex; align-items: center; gap: calc(var(--H)*14); padding: 0 calc(var(--H)*16);
+    font-size: calc(var(--H)*15); color: rgb(150,156,170); white-space: nowrap; overflow: hidden; }
+  .help.warn { color: rgb(255,184,77); }
+  .g { display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--H)*20); height: calc(var(--H)*20); font-weight: 700;
+    font-size: calc(var(--H)*13); margin-right: calc(var(--H)*5); padding: 0 calc(var(--H)*3); box-sizing: border-box; }
+  .g.ps { color: #fff; background: rgba(255,255,255,.08); border-radius: 50%; font-size: calc(var(--H)*15); }
+  .g.xb { color: #111; border-radius: 50%; }
+  .g.kb { color: #e6e8ee; background: rgb(34,37,48); border: calc(var(--H)*1.5) solid rgb(200,204,214); font-size: calc(var(--H)*11); padding: 0 calc(var(--H)*4); }
+  .g.sh { color: #e6e8ee; background: rgba(255,255,255,.12); font-size: calc(var(--H)*11); }
+
+  .pill { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(var(--H)*22); height: calc(var(--H)*34);
+    background: rgba(12,14,20,.784); display: flex; align-items: center; gap: calc(var(--H)*10); padding: 0 calc(var(--H)*14);
+    border-left: calc(var(--H)*5) solid rgb(64,214,160); font-size: calc(var(--H)*16); color: #fff; font-weight: 700; letter-spacing: .05em; white-space: nowrap; }
+  .pill.boost { border-left-color: rgb(255,94,122); color: rgb(255,140,160); }
+  .pips { display: flex; gap: calc(var(--H)*3); }
+  .pips i { width: calc(var(--H)*9); height: calc(var(--H)*16); background: rgb(74,78,92); display: block; }
+  .pips i.on { background: rgb(64,214,160); }
+  .pill .sp2 { font-weight: 400; color: rgb(200,204,214); }
+  .toasts { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(var(--H)*70); display: flex; flex-direction: column; gap: calc(var(--H)*6); }
+  .toast { width: calc(var(--H)*360); height: calc(var(--H)*40); background: rgba(16,18,26,.92); display: flex; align-items: center; padding: 0 calc(var(--H)*12);
+    font-size: calc(var(--H)*16.5); color: rgb(236,238,244); border-left: calc(var(--H)*5) solid rgb(110,168,255); box-sizing: border-box; }
+  .toast.ok { border-left-color: rgb(64,214,160); }
+  .toast.warn { border-left-color: rgb(255,184,77); }
+  .taps { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: calc(var(--H)*62); display: flex; gap: calc(var(--H)*8); }
+  .taps i { width: calc(var(--H)*10); height: calc(var(--H)*10); border-radius: 50%; border: calc(var(--H)*2) solid rgba(255,255,255,.7); display: block; }
+  .taps i.on { background: #fff; }
+  .hidden { display: none !important; }
+  .legend { max-width: 1100px; margin: 10px auto 30px; font-size: 14px; color: #9aa0b0; line-height: 1.5; padding: 0 16px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Ultimate Trainer – Vorschau</b>
+  <button data-dev="ps" class="on">PS5-Pad</button><button data-dev="xb">Xbox-Pad</button><button data-dev="kb">Tastatur</button>
+  <span>|</span>
+  <button id="bNoclip" class="on">NoClip-Pille</button><button id="bBoost">Boost gehalten</button><button id="bTaps">4×↓ zählt</button>
+  <button id="bSide">Seite: links</button><button id="bNum">NumLock aus</button><button id="bMenu" class="on">Menü offen</button>
+  <span class="sp"></span><small>Pfeil ↑/↓ = Fokus bewegen · Größen wie in design.md (Einheit = Bildhöhe)</small>
+</div>
+
+<div class="stage" id="stage">
+  <div class="fps">60 fps · larp</div>
+  <div class="minimap">Minikarte (Spiel)</div>
+
+  <div class="pill" id="pill">NOCLIP <span class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span> <span class="sp2">10 m/s</span><span id="boostTxt" class="hidden">BOOST ×4</span></div>
+  <div class="taps hidden" id="taps"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+  <div class="toasts" id="toasts">
+    <div class="toast ok">Unverwundbar: AN</div>
+    <div class="toast" id="startToast"></div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="head"><span class="title">ULTIMATE TRAINER</span><span class="ver">v1.0</span></div>
+    <div class="accent"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="list" id="list"></div>
+    <div class="desc" id="desc"></div>
+    <div class="help" id="help"></div>
+  </div>
+</div>
+
+<div class="legend">
+  Farben: Panel 12,14,20 (α 226) · Akzent Koralle 255,94,122 · AN Mint 64,214,160 · EXP Bernstein 255,184,77 · GESPERRT 120,124,138.
+  Öffnen: <b>Steuerkreuz ↓ halten + ✕/A</b> (Tastatur F4). NoClip: <b>4× ↓ tippen</b> (F11); im Flug ◀▶ Tempo, ○/B Boost, L2/LT zurück, R2/RT vor, R1/RB hoch, L1/LB runter.
+  Diese Seite ist nur eine Ansicht; im Spiel gibt es nur Rechtecke + Text (keine runden Ecken).
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  function fit() { stage.style.setProperty('--H', (stage.clientHeight / 1000) + 'px'); }
+  window.addEventListener('resize', fit); fit();
+
+  var dev = 'ps';
+  var G = {
+    ps: { A: ['✕', 'rgb(124,178,232)'], B: ['○', 'rgb(255,107,107)'], X: ['□', 'rgb(229,143,198)'], Y: ['△', 'rgb(61,219,176)'],
+          LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2', LR: '◀▶', D: '▼' },
+    xb: { A: ['A', 'rgb(93,194,30)'], B: ['B', 'rgb(229,56,59)'], X: ['X', 'rgb(46,139,255)'], Y: ['Y', 'rgb(244,196,48)'],
+          LB: 'LB', RB: 'RB', LT: 'LT', RT: 'RT', LR: '◀▶', D: '▼' },
+    kb: { A: 'Num 5', B: 'Num 0', X: 'Num +', Y: 'Num *', LB: 'Num 7', RB: 'Num 9', LR: 'Num 4/6', D: 'F4' }
+  };
+  function g(k) {
+    var v = G[dev][k];
+    if (dev === 'kb') return '<span class="g kb">' + v + '</span>';
+    if (Array.isArray(v)) {
+      return dev === 'ps' ? '<span class="g ps" style="color:' + v[1] + '">' + v[0] + '</span>'
+                          : '<span class="g xb" style="background:' + v[1] + '">' + v[0] + '</span>';
+    }
+    return '<span class="g sh">' + v + '</span>';
+  }
+
+  var tabs = ['Aktiv 3', '★ 5', 'TP & NoClip', 'Fahrzeug', 'Holen', 'Spieler', 'Waffen', 'Welt'];
+  var rows = [
+    { l: 'Zurück zum letzten Ort', v: '', d: 'Bringt dich an den Ort vor dem letzten Teleport oder NoClip-Ende.' },
+    { l: 'NoClip', exp: 1, sw: 1, on: 1, act: 1, d: 'Fliegt durch alles. Im Flug: Tempo mit Steuerkreuz links/rechts, Boost halten, zurück mit dem linken Trigger. An/aus auch mit 4× Steuerkreuz unten.' },
+    { l: 'NoClip-Tempo', v: '‹ 10 m/s ›', d: '6 Stufen. Höhere Stufen werden pro Bild gedeckelt (Absturzschutz).' },
+    { l: 'Wegpunkt', v: '›', d: 'Teleportiert zum gesetzten Wegpunkt; lädt das Gebiet vorher.' },
+    { l: 'Schritt vor 5 m', v: '', d: 'Kleiner Sprung nach vorn – gut gegen Hängenbleiben.' },
+    { l: 'Schritt hoch 5 m', v: '', d: 'Kleiner Sprung nach oben.' },
+    { l: 'Speicherplätze', v: '›', d: '9 Plätze. ✕ = hinreisen, □ = hier speichern.' },
+    { l: 'Koordinaten', v: '›', d: 'Zeigt und setzt X/Y/Z.' },
+    { l: 'NoClip zu Fuß', lock: 1, d: 'Gesperrt: zu Fuß stürzte das Spiel am 01.12. viermal ab. Wird nach bestandenem Test freigegeben.' }
+  ];
+  var focus = 1;
+
+  function render() {
+    document.getElementById('tabs').innerHTML = (dev === 'kb' ? '' : g('LB')) +
+      tabs.map(function (t, i) { return '<span class="tab' + (i === 2 ? ' on' : '') + '">' + t + '</span>'; }).join('') + (dev === 'kb' ? '' : g('RB'));
+    document.getElementById('list').innerHTML = rows.map(function (r, i) {
+      var right = '';
+      if (r.exp) right += '<span class="badge exp">EXP</span>';
+      if (r.lock) right += '<span class="badge lock">GESPERRT</span>';
+      if (r.sw) right += '<span class="sw ' + (r.on ? 'an">AN' : 'aus">AUS') + '</span>';
+      else if (r.v) right += '<span class="val">' + (i === focus || r.v === '›' ? r.v : r.v.replace(/‹ | ›/g, '')) + '</span>';
+      return '<div class="row' + (i === focus ? ' focus' : '') + (r.lock ? ' locked' : '') + '">' +
+        (r.act ? '<span class="dot"></span>' : '') + '<span class="lab">' + r.l + '</span>' + right + '</div>';
+    }).join('');
+    document.getElementById('desc').textContent = rows[focus].d;
+    var h = document.getElementById('help');
+    if (numOff) { h.className = 'help warn'; h.textContent = 'NumLock ist aus – Numpad steuert sonst das Steuerkreuz im Spiel'; }
+    else {
+      h.className = 'help';
+      h.innerHTML = '<span>' + g('A') + 'Wählen</span><span>' + g('B') + 'Zurück</span><span>' + g('LR') + 'Wert</span><span>' + g('X') + 'Favorit</span>' +
+        (dev === 'kb' ? '<span>' + g('LB') + '/' + g('RB') + 'Reiter</span>' : '<span>' + g('LB') + g('RB') + 'Reiter</span>');
+    }
+    var st = document.getElementById('startToast');
+    st.innerHTML = 'Menü: ' + (dev === 'kb' ? '<span class="g kb">F4</span>' : '<span class="g sh">▼</span> halten + ' + g('A'));
+  }
+
+  var numOff = false;
+  document.querySelectorAll('[data-dev]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      dev = b.getAttribute('data-dev');
+      document.querySelectorAll('[data-dev]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      render();
+    });
+  });
+  function tog(id, fn) { var b = document.getElementById(id); b.addEventListener('click', function () { b.classList.toggle('on'); fn(b.classList.contains('on'), b); }); }
+  tog('bNoclip', function (on) { document.getElementById('pill').classList.toggle('hidden', !on); });
+  tog('bBoost', function (on) { document.getElementById('pill').classList.toggle('boost', on); document.getElementById('boostTxt').classList.toggle('hidden', !on); });
+  tog('bTaps', function (on) { document.getElementById('taps').classList.toggle('hidden', !on); });
+  tog('bSide', function (on, b) { document.getElementById('panel').classList.toggle('rechts', on); b.textContent = 'Seite: ' + (on ? 'rechts' : 'links'); });
+  tog('bNum', function (on) { numOff = on; render(); });
+  tog('bMenu', function (on) { document.getElementById('panel').classList.toggle('hidden', !on); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { focus = (focus + 1) % rows.length; render(); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { focus = (focus - 1 + rows.length) % rows.length; render(); e.preventDefault(); }
+    if (e.key === 'Enter' && rows[focus].sw) { rows[focus].on = !rows[focus].on; rows[focus].act = rows[focus].on; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

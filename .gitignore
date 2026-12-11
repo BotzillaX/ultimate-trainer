@@ -1,0 +1,7 @@
+build/
+*.vor-*
+*.asi
+*.pdb
+*.exe
+*.dll
+*.log

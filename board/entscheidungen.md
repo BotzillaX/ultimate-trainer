@@ -1,0 +1,40 @@
+# Entscheidungen (Besitzer: Hauptagent)
+
+- 08.12. Kevin: Agent-Teams an; Team-Größe: 1 Opus pro Analyseteam; Modelle: Sonnet einfach, Opus mittel, Fable sehr schwer.
+- 08.12. Kevin: aus geschlossenen Trainern nur Ideen (REA statisch).
+- 08.12. Kevin: Der neue Trainer ist nur für Kevin privat, er wird nicht weitergegeben. Deshalb dürfen GPL-3-Teile (Chiev VI) übernommen werden: Die GPL-Pflichten greifen erst bei Weitergabe. Achtung: Er darf nicht ins Freundes-Paket, sonst ist das eine Weitergabe.
+- 08.12. Kevin: Der Trainer soll legal bleiben, auch wenn er später an Freunde geht. Die alte Entscheidung "nur privat, deshalb egal" gilt nicht mehr. Kevin wählt noch zwischen A (eigener Code, Ideen übernehmen) und B (offener Quellcode unter GPL-3). Bis dahin gilt die Bau-Regel: Code von Projekten OHNE Lizenz nie kopieren, nur die Idee nutzen. Bei MIT den Hinweis mitführen.
+- 08.12. Kevin: Weg B. Der Trainer wird GPL-3. Bei Weitergabe an Freunde geht der Quellcode mit, dazu die MIT-Hinweise.
+  - Ziel: nichts erfinden. Die Bauagenten bekommen einen Bauplan, in dem jeder Schritt belegt ist (Native, Flags, Reihenfolge, Messwert, Quelle mit Datei:Zeile).
+  - Die Bauagenten dürfen GPL-3- und MIT-Quellen als Vorlage lesen. Sie schreiben den Code in unserer eigenen Struktur und übernehmen ihn nicht blind.
+  - Projekte ohne Lizenz (MenyooVI, ShadesMenu): nur Ideen, nie Code.
+- 08.12. Kevin: Kreativität ist NUR bei Bedienung und Aussehen erlaubt. Dort soll sie voll ausgespielt werden:
+  - Ziel: keine Kopfschmerzen beim Bedienen, beim Öffnen und Schließen; keine Taste darf gleichzeitig etwas im Spiel auslösen.
+  - Gilt für PS5-Pad, Xbox-Pad und Tastatur.
+  - Beispiel: Dreieck/Y darf das Menü nicht öffnen, weil das ein- und aussteigt.
+  - Alles am Code und an der Spiellogik bleibt streng belegt.
+- 08.12. Kevin zum Bauplan:
+  - K1 ja: Kern auf modpapi bfb9a3e (Virenprüfung, Sicherung, Rückweg).
+  - K2 ja: NoClip zu Fuß freigeben, sobald der Test im Fahrzeug bestanden ist.
+  - K3 ja: falls das Steuerkreuz über das Spiel nicht lesbar ist, Weg a.
+  - K4 ja: Sprungdeckel 2 m pro Tick, danach messen.
+  - K5 ohne Antwort → bleibt nein (Empfehlung).
+  - K6 ja: Boost wie im alten Trainer. REA-Strings zeigen: der alte trainer.asi nutzt SET_VEHICLE_FORWARD_SPEED + veh.boost/veh.boostkey/veh.boostspeed, also dasselbe Verfahren wie modpapi trainer.hpp:1724-1728. Kevin hatte damit nie Abstürze.
+- 08.12. Kevin zum Design:
+  - Menü öffnen mit ↓ halten + ✕/A: ok, wird im Test geprüft.
+  - Sticks und Trigger bleiben bei offenem Menü frei.
+  - NoClip-Belegung: ok, wird im Test geprüft.
+  - Menü links.
+  - Farbe: keine Antwort → Koralle (Vorschlag).
+  - Steuerschema: Kevin kennt es nicht → Standard annehmen; der Tasten-Spion prüft im Test.
+  - Kevin spielt mit Xbox-Pad und PS5-Pad im Wechsel, beide gleichwertig.
+- 08.12. Kevin: Fahrzeug-Boost bleibt auf B/Kreis (wie alter Trainer). PFLICHT:
+  - Der B-Druck, der das Trainer-Menü schließt, darf keinen Boost auslösen.
+  - Das gilt auch für B in Pause-Menü und Karte, und für B, mit dem man diese verlässt.
+  - Umsetzung [eigene Lösung aus belegten Teilen]:
+    - Boost nur bei frischem Drücken, wenn vorher kein Menü offen war.
+    - Nach dem Schließen eines Menüs muss B erst losgelassen werden (Sperre wie design.md §2).
+    - Während Pause-Menü oder Karte aktiv sind: kein Boost.
+  - Offen: das Native zur Erkennung von Pause-Menü/Karte (GTA V: IS_PAUSE_MENU_ACTIVE). Für VI belegen oder per Tasten-Spion/Log prüfen.
+  - Offen für Kevin: B tippen schaltet im Fahrzeug auch das Licht. Entweder blockiert der Trainer das Licht auf B, oder Licht und Boost gehen gleichzeitig.
+- 08.12. Kevin: Licht bei Boost = b. Das Licht schaltet beim Boost mit um, das ist ok. veh.boost.blocklight bleibt 0 (Standard), kein Blockieren.
